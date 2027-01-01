@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #11998e, #6a3093);
+        }
+
+        .calculator {
+            width: 360px;
+            max-width: 95%;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        #display {
+            background: #f1eefa;
+            color: #2d1b4e;
+            border-radius: 16px;
+            height: 100px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            font-size: 36px;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        button {
+            height: 66px;
+            border: none;
+            border-radius: 50px;
+            background: #eeeeee;
+            color: #333333;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover  { filter: brightness(0.92); }
+        button:active { transform: scale(0.95); }
+
+        .danger   { background: #ffe0e6; color: #d6244f; }
+        .operator { background: #6a3093; color: #ffffff; }
+        .equal    { background: #11998e; color: #ffffff; }
+        .zero     { grid-column: span 2; }
+
+        .student {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: #888888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div id="display">0</div>
+
+        <div class="buttons">
+            <button class="danger" onclick="clearAll()">C</button>
+            <button class="danger" onclick="backspace()">⌫</button>
+            <button class="operator" onclick="percent()">%</button>
+            <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+            <button onclick="addDigit('7')">7</button>
+            <button onclick="addDigit('8')">8</button>
+            <button onclick="addDigit('9')">9</button>
+            <button class="operator" onclick="chooseOperator('*')">×</button>
+
+            <button onclick="addDigit('4')">4</button>
+            <button onclick="addDigit('5')">5</button>
+            <button onclick="addDigit('6')">6</button>
+            <button class="operator" onclick="chooseOperator('-')">−</button>
+
+            <button onclick="addDigit('1')">1</button>
+            <button onclick="addDigit('2')">2</button>
+            <button onclick="addDigit('3')">3</button>
+            <button class="operator" onclick="chooseOperator('+')">+</button>
+
+            <button class="zero" onclick="addDigit('0')">0</button>
+            <button onclick="addDot()">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+
+        <p class="student">Mohammed Mahmoud Almasry | 1320253776</p>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        let current = '0';
+        let previous = null;
+        let operator = null;
+        let waiting = false;
+
+        function updateDisplay() {
+            display.textContent = current;
+        }
+
+        function formatNumber(number) {
+            return String(parseFloat(number.toPrecision(12)));
+        }
+
+        function addDigit(digit) {
+            if (waiting || current === '0' || current === 'Error') {
+                current = digit;
+                waiting = false;
+            } else if (current.length < 15) {
+                current += digit;
+            }
+            updateDisplay();
+        }
+
+        function addDot() {
+            if (waiting || current === 'Error') {
+                current = '0.';
+                waiting = false;
+            } else if (!current.includes('.')) {
+                current += '.';
+            }
+            updateDisplay();
+        }
+
+        function chooseOperator(newOperator) {
+            if (current === 'Error') return;
+            if (operator !== null && !waiting) calculate();
+            if (current === 'Error') return;
+
+            previous = Number(current);
+            operator = newOperator;
+            waiting = true;
+        }
+
+        function calculate() {
+            if (operator === null || waiting) return;
+
+            const second = Number(current);
+            let result;
+
+            if (operator === '+') result = previous + second;
+            else if (operator === '-') result = previous - second;
+            else if (operator === '*') result = previous * second;
+            else if (operator === '/') result = previous / second;
+
+            current = Number.isFinite(result) ? formatNumber(result) : 'Error';
+
+            previous = null;
+            operator = null;
+            waiting = true;
+            updateDisplay();
+        }
+
+        function percent() {
+            if (current === 'Error' || (waiting && operator !== null)) return;
+            current = formatNumber(Number(current) / 100);
+            waiting = false;
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (current === 'Error') {
+                clearAll();
+                return;
+            }
+            if (waiting) return;
+
+            current = current.slice(0, -1);
+            if (current === '' || current === '-') current = '0';
+            updateDisplay();
+        }
+
+        function clearAll() {
+            current = '0';
+            previous = null;
+            operator = null;
+            waiting = false;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
